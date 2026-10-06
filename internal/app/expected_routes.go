@@ -25,6 +25,7 @@ var ExpectedAPIRoutes = []string{
 	"GET /public/providers/{id}",
 	"GET /public/services",
 	"GET /public/services/{id}",
+	"GET /catalog",
 	"GET /users/me",
 	"PUT /users/me",
 	"PATCH /users/me/deactivate",

@@ -19,6 +19,7 @@ import (
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/availability"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/badges"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/bookings"
+	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/catalog"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/categories"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/chat"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/customers"
@@ -260,6 +261,9 @@ func NewServer(cfg *config.Config, log *slog.Logger, db Pinger, sqlDB *sql.DB) *
 	publicRepo := public.NewRepository(sqlDB)
 	publicSvc := public.NewService(categoryRepo, publicRepo, serviceRepo, employeeRepo).WithProfileViews(analyticsSvc)
 	publicHandler := public.NewHandler(publicSvc, log)
+	catalogRepo := catalog.NewRepository(sqlDB)
+	catalogSvc := catalog.NewService(catalogRepo)
+	catalogHandler := catalog.NewHandler(catalogSvc, log)
 	settingsRepo := settings.NewRepository(sqlDB)
 	settingsSvc := settings.NewService(settingsRepo)
 	settingsHandler := settings.NewHandler(settingsSvc, log)
@@ -268,6 +272,7 @@ func NewServer(cfg *config.Config, log *slog.Logger, db Pinger, sqlDB *sql.DB) *
 		r.Get("/health", s.healthCheck)
 		auth.RegisterRoutes(r, authHandler, tokenManager)
 		public.RegisterRoutes(r, publicHandler)
+		catalog.RegisterRoutes(r, catalogHandler)
 		users.RegisterRoutes(r, userHandler, tokenManager)
 		search.RegisterRoutes(r, searchHandler)
 		employees.RegisterRoutes(r, employeeHandler, tokenManager)
