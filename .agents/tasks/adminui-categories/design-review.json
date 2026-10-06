@@ -1,0 +1,30 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "NIT",
+      "title": "CountActive mischaracterized as part of the CategoryStore contract",
+      "location": "Sections 3 and 4.1",
+      "problem": "Section 4.1 instructs deriving ListActive/ListAll/CountActive/GetByID 'from byName' and section 3 implies CountActive is part of the store contract, but CountActive is NOT a method on the CategoryStore interface (verified in service.go the interface is ListActive, Create, GetByID, Update, Delete). It exists only on *Repository (admin_repository.go) and as an extra, interface-unrelated method on the mock; categories.Service never calls it.",
+      "fix": "Reword 4.1 to 'derive ListActive/ListAll/GetByID (and the mock helper CountActive) from byName,' and note in section 3 that CountActive is a *Repository method, not on the CategoryStore interface."
+    },
+    {
+      "id": 2,
+      "severity": "NIT",
+      "title": "Mock write-back semantics left implicit after dropping the active slice",
+      "location": "Section 4.1",
+      "problem": "The current mock's Delete mutates the *Category returned by GetByID in place (verified: existing.IsActive = false on the pointer). After the prescribed refactor to make byName the single source of truth, GetByID must return a copy while Update/Delete/SetActive write back into the byName map; the design does not state this write-back requirement explicitly.",
+      "fix": "Add one sentence to 4.1: 'After the refactor, GetByID returns a copy from byName; Update/Delete/SetActive write the mutated value back into byName under the name key so subsequent reads observe the change.'"
+    },
+    {
+      "id": 3,
+      "severity": "NIT",
+      "title": "First-mutation CSRF protection depends on the post-login GET seeding the cookie (implicit)",
+      "location": "Sections 7.1 and 8.5",
+      "problem": "admin_csrf is issued only on authenticated full-page GETs. The login POST redirects to GET /admin/ui/categories which sets the cookie, so the first mutation is protected. The chain is correct but not spelled out.",
+      "fix": "Add a sentence to 8.5 noting the post-login redirect to listPage seeds the first admin_csrf cookie, so no mutation can occur before a token exists."
+    }
+  ],
+  "reviewDoc": "/Users/mustafa/Desktop/projects/go-connect-too-backend/.agents/tasks/adminui-categories/design-review.md"
+}

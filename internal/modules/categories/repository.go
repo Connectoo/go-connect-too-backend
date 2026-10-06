@@ -52,6 +52,36 @@ func (r *Repository) ListActive(ctx context.Context) ([]Category, error) {
 	return out, nil
 }
 
+// ListAll returns all categories (active and inactive), ordered for admin views.
+func (r *Repository) ListAll(ctx context.Context) ([]Category, error) {
+	query := `
+		SELECT ` + categoryColumns + `
+		FROM categories
+		ORDER BY is_active DESC, name ASC`
+
+	rows, err := r.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, fmt.Errorf("list all categories: %w", err)
+	}
+	defer rows.Close()
+
+	var out []Category
+	for rows.Next() {
+		category, err := scanCategory(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan category: %w", err)
+		}
+		out = append(out, *category)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate categories: %w", err)
+	}
+	if out == nil {
+		out = []Category{}
+	}
+	return out, nil
+}
+
 // Create inserts a new category.
 func (r *Repository) Create(ctx context.Context, category *Category) (*Category, error) {
 	query := `

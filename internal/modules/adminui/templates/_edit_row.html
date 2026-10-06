@@ -1,0 +1,16 @@
+{{define "edit_row"}}<tr id="cat-{{.ID}}">
+  <td>
+    <input type="text" name="name" value="{{.Name}}" required style="margin-bottom: 0;" />
+  </td>
+  <td>
+    <input type="text" name="description" value="{{if .Description}}{{deref .Description}}{{end}}" style="margin-bottom: 0;" />
+  </td>
+  <td>{{if .IsActive}}<span style="color: green;">Active</span>{{else}}<span style="color: gray;">Inactive</span>{{end}}</td>
+  <td>
+    {{if .Error}}<small style="color: var(--pico-del-color);">{{.Error}}</small><br/>{{end}}
+    <div role="group">
+      <button class="outline" hx-put="/admin/ui/categories/{{.ID}}" hx-target="#cat-{{.ID}}" hx-swap="outerHTML" hx-include="closest tr">Save</button>
+      <button class="outline secondary" hx-get="/admin/ui/categories/{{.ID}}/edit" hx-target="#cat-{{.ID}}" hx-swap="outerHTML" hx-vals='{"cancel":"1"}'>Cancel</button>
+    </div>
+  </td>
+</tr>{{end}}

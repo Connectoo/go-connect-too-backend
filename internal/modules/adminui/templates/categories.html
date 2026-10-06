@@ -1,0 +1,34 @@
+{{define "categories"}}<!DOCTYPE html>
+<html lang="en" data-theme="light">
+{{template "head" .}}
+<body>
+  <main class="container">
+    <nav>
+      <ul><li><strong>Categories admin</strong></li></ul>
+      <ul>
+        <li>
+          <form method="post" action="/admin/ui/logout" style="margin: 0;">
+            <button type="submit" class="secondary outline">Log out</button>
+          </form>
+        </li>
+      </ul>
+    </nav>
+
+    {{template "add_form" .}}
+
+    <table id="categories">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Description</th>
+          <th scope="col">Status</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        {{range .Categories}}{{template "row" .}}{{end}}
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>{{end}}

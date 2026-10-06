@@ -15,9 +15,11 @@ const maxNameLength = 100
 // CategoryStore loads and creates categories.
 type CategoryStore interface {
 	ListActive(ctx context.Context) ([]Category, error)
+	ListAll(ctx context.Context) ([]Category, error)
 	Create(ctx context.Context, category *Category) (*Category, error)
 	GetByID(ctx context.Context, id uuid.UUID) (*Category, error)
 	Update(ctx context.Context, id uuid.UUID, category *Category, at time.Time) (*Category, error)
+	SetActive(ctx context.Context, id uuid.UUID, active bool, at time.Time) (*Category, error)
 	Delete(ctx context.Context, id uuid.UUID, at time.Time) error
 }
 
@@ -47,6 +49,38 @@ func (s *Service) ListActive(ctx context.Context) ([]CategoryResponse, error) {
 		out = append(out, *toCategoryResponse(&items[i]))
 	}
 	return out, nil
+}
+
+// ListAll returns all categories (active and inactive) for admin views.
+func (s *Service) ListAll(ctx context.Context) ([]CategoryResponse, error) {
+	items, err := s.categories.ListAll(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make([]CategoryResponse, 0, len(items))
+	for i := range items {
+		out = append(out, *toCategoryResponse(&items[i]))
+	}
+	return out, nil
+}
+
+// GetCategory returns a single category by id.
+func (s *Service) GetCategory(ctx context.Context, id uuid.UUID) (*CategoryResponse, error) {
+	cat, err := s.categories.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return toCategoryResponse(cat), nil
+}
+
+// SetActive sets the active flag on a category.
+func (s *Service) SetActive(ctx context.Context, id uuid.UUID, active bool) (*CategoryResponse, error) {
+	updated, err := s.categories.SetActive(ctx, id, active, s.now())
+	if err != nil {
+		return nil, err
+	}
+	return toCategoryResponse(updated), nil
 }
 
 // CreateCategory creates a category (admin).
