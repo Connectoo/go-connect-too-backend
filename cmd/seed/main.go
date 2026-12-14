@@ -73,7 +73,7 @@ func main() {
 	fmt.Println()
 	fmt.Println("Demo seed complete.")
 	fmt.Printf("  Excel reference: %s\n", *outPath)
-	fmt.Printf("  Password (all demo users): %s\n", demoPassword)
+	fmt.Printf("  Password (all demo users): %s\n", s.demoPassword)
 	fmt.Println()
 	fmt.Printf("  Admin:    admin@%s     → http://localhost:3001/login\n", demoEmailDomain)
 	fmt.Printf("  Customer: alice@%s    → http://localhost:3002/login\n", demoEmailDomain)

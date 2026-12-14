@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -22,6 +23,13 @@ type seeder struct {
 	catalog      *Catalog
 	now          time.Time
 	passwordHash string
+	demoPassword string
+}
+
+// demoPhone uses the fictional 202-555-0100 through 202-555-0199 range.
+// Seed accounts never need real subscriber phone numbers.
+func demoPhone(n int) string {
+	return fmt.Sprintf("+1202555%04d", n)
 }
 
 func mustUUID(n int) uuid.UUID {
@@ -33,14 +41,15 @@ func catUUID(n int) uuid.UUID {
 }
 
 func (s *seeder) run(ctx context.Context) error {
-	hash, err := security.HashPassword(demoPassword)
+	s.demoPassword = rand.Text()
+	hash, err := security.HashPassword(s.demoPassword)
 	if err != nil {
 		return fmt.Errorf("hash password: %w", err)
 	}
 	s.passwordHash = hash
 
 	s.catalog.Overview = []OverviewRow{
-		{"Password (all demo accounts)", demoPassword},
+		{"Password (all demo accounts)", s.demoPassword},
 		{"API base URL", "http://localhost:8080/api/v1"},
 		{"Website", "http://localhost:3000"},
 		{"Admin portal", "http://localhost:3001/login"},
@@ -141,12 +150,12 @@ func (s *seeder) seedAdmin(ctx context.Context) error {
 		ON CONFLICT (email, role) DO UPDATE SET
 			name = EXCLUDED.name, password_hash = EXCLUDED.password_hash, status = 'active',
 			email_verified_at = EXCLUDED.email_verified_at, updated_at = EXCLUDED.updated_at`,
-		id, "Demo Admin", email, "+919900000001", s.passwordHash, s.now,
+		id, "Demo Admin", email, demoPhone(100), s.passwordHash, s.now,
 	)
 	if err != nil {
 		return fmt.Errorf("admin user: %w", err)
 	}
-	s.addUser(id, "Demo Admin", email, "+919900000001", "admin", "Admin dashboard", "http://localhost:3001/login")
+	s.addUser(id, "Demo Admin", email, demoPhone(100), "admin", "Admin dashboard", "http://localhost:3001/login")
 	return nil
 }
 
@@ -157,10 +166,10 @@ func (s *seeder) seedCustomers(ctx context.Context) error {
 		slug  string
 		phone string
 	}{
-		{101, "Alice Sharma", "alice", "+919900010101"},
-		{102, "Priya Patel", "priya", "+919900010102"},
-		{103, "Rahul Mehta", "rahul", "+919900010103"},
-		{104, "Ananya Iyer", "ananya", "+919900010104"},
+		{101, "Alice Sharma", "alice", demoPhone(101)},
+		{102, "Priya Patel", "priya", demoPhone(102)},
+		{103, "Rahul Mehta", "rahul", demoPhone(103)},
+		{104, "Ananya Iyer", "ananya", demoPhone(104)},
 	}
 
 	for _, c := range customers {
@@ -216,22 +225,22 @@ func (s *seeder) seedEmployees(ctx context.Context) error {
 		kycStatus string
 		kycNote   string
 	}{
-		{301, "Karim Hassan", "karim", "+919900020301", "Karim Home Services",
+		{301, "Karim Hassan", "karim", demoPhone(111), "Karim Home Services",
 			"Professional cleaner with 8 years experience in residential deep cleaning.",
 			"Indiranagar, Bangalore", 12.9784, 77.6408,
 			[]string{"Deep cleaning", "Sanitization", "Move-out cleaning"},
 			[]string{"English", "Hindi", "Kannada"}, 8, "approved", "approved", "Verified Aadhaar + utility bill"},
-		{302, "Sara Khan", "sara", "+919900020302", "Sara Tutors",
+		{302, "Sara Khan", "sara", demoPhone(112), "Sara Tutors",
 			"Math and science tutor for grades 6–12. IIT graduate, patient teaching style.",
 			"Koramangala, Bangalore", 12.9352, 77.6245,
 			[]string{"Mathematics", "Physics", "CBSE", "JEE foundation"},
 			[]string{"English", "Hindi"}, 5, "approved", "approved", "Verified PAN + address proof"},
-		{303, "Dev Reddy", "dev", "+919900020303", "Dev Plumbing Co.",
+		{303, "Dev Reddy", "dev", demoPhone(113), "Dev Plumbing Co.",
 			"Licensed plumber specializing in bathroom and kitchen installations.",
 			"HSR Layout, Bangalore", 12.9116, 77.6473,
 			[]string{"Pipe repair", "Bathroom fitting", "Water heater"},
 			[]string{"English", "Telugu", "Kannada"}, 6, "pending", "pending", "Awaiting admin review"},
-		{304, "Meera Nair", "meera", "+919900020304", "Meera Beauty Studio",
+		{304, "Meera Nair", "meera", demoPhone(114), "Meera Beauty Studio",
 			"Certified beautician offering salon services at home.",
 			"Jayanagar, Bangalore", 12.9308, 77.5838,
 			[]string{"Facial", "Hair styling", "Bridal makeup"},
@@ -807,7 +816,7 @@ func (s *seeder) seedBadges(ctx context.Context) error {
 func (s *seeder) addUser(id uuid.UUID, name, email, phone, role, portal, portalURL string) {
 	s.catalog.Users = append(s.catalog.Users, UserRow{
 		ID: id, Name: name, Email: email, Phone: phone, Role: role,
-		Status: "active", Password: demoPassword, Portal: portal, PortalURL: portalURL,
+		Status: "active", Password: s.demoPassword, Portal: portal, PortalURL: portalURL,
 	})
 }
 

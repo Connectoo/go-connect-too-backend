@@ -66,6 +66,13 @@ itself; the provider is only a delivery transport. `OTP_PROVIDER` selects it:
   `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and either `TWILIO_FROM_NUMBER` or
   `TWILIO_MESSAGING_SERVICE_SID`. `OTP_SMS_TEMPLATE` substitutes the code into
   `{code}`. Phones are normalized to E.164 with a leading `+`.
+- `whatsapp` — WhatsApp via the same Twilio Messages REST API (`net/http`, no
+  SDK), using the same own-generation/verify. Requires `TWILIO_ACCOUNT_SID`,
+  `TWILIO_AUTH_TOKEN`, and `TWILIO_WHATSAPP_FROM_NUMBER`. `OTP_WHATSAPP_TEMPLATE`
+  substitutes the code into `{code}`. Both `From` and `To` are prefixed with
+  `whatsapp:` on top of E.164 normalization. Production WhatsApp requires a
+  Twilio-approved message template; the sandbox sender is configured as
+  `whatsapp:<sandbox-number>` using the number shown in your Twilio console.
 - `email` — SMTP fallback reusing the configured `SMTP_*` sender. DEV/TESTING
   only: it emails the code to the address supplied in the phone field, so
   genuine phone-only users (who have no email) cannot be reached this way.
