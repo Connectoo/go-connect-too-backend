@@ -14,11 +14,13 @@ import (
 
 	"github.com/MustafaKheda/go-connect-too-backend/internal/config"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/admin"
+	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/adminui"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/analytics"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/auth"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/availability"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/badges"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/bookings"
+	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/catalog"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/categories"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/chat"
 	"github.com/MustafaKheda/go-connect-too-backend/internal/modules/customers"
@@ -102,6 +104,13 @@ func NewServer(cfg *config.Config, log *slog.Logger, db Pinger, sqlDB *sql.DB) *
 			otpProviderName = "twilio"
 		} else {
 			log.Warn("OTP_PROVIDER=twilio but Twilio is not configured; falling back to dev/noop")
+		}
+	case "whatsapp":
+		if cfg.WhatsAppEnabled() {
+			otpSender = auth.NewWhatsAppOTPSender(cfg.TwilioAccountSID, cfg.TwilioAuthToken, cfg.TwilioWhatsAppFromNumber, cfg.OTPWhatsAppTemplate, nil, log)
+			otpProviderName = "whatsapp"
+		} else {
+			log.Warn("OTP_PROVIDER=whatsapp but WhatsApp/Twilio is not configured; falling back to dev/noop")
 		}
 	case "email":
 		if cfg.EmailOTPEnabled() {
@@ -260,14 +269,24 @@ func NewServer(cfg *config.Config, log *slog.Logger, db Pinger, sqlDB *sql.DB) *
 	publicRepo := public.NewRepository(sqlDB)
 	publicSvc := public.NewService(categoryRepo, publicRepo, serviceRepo, employeeRepo).WithProfileViews(analyticsSvc)
 	publicHandler := public.NewHandler(publicSvc, log)
+	catalogRepo := catalog.NewRepository(sqlDB)
+	catalogSvc := catalog.NewService(catalogRepo)
+	catalogHandler := catalog.NewHandler(catalogSvc, log)
 	settingsRepo := settings.NewRepository(sqlDB)
 	settingsSvc := settings.NewService(settingsRepo)
 	settingsHandler := settings.NewHandler(settingsSvc, log)
+
+	// /admin/ui is deliberately mounted outside /api/v1 and excluded from the
+	// OpenAPI contract. Do not add these routes to expected_routes.go or
+	// spec/openapi.yaml — they are server-rendered HTML, not JSON API endpoints.
+	adminUIHandler := adminui.MustNewHandler(categorySvc, authSvc, tokenManager, log, cfg.AppEnv == "production")
+	adminui.RegisterRoutes(s.router, adminUIHandler)
 
 	s.router.Route("/api/v1", func(r chi.Router) {
 		r.Get("/health", s.healthCheck)
 		auth.RegisterRoutes(r, authHandler, tokenManager)
 		public.RegisterRoutes(r, publicHandler)
+		catalog.RegisterRoutes(r, catalogHandler)
 		users.RegisterRoutes(r, userHandler, tokenManager)
 		search.RegisterRoutes(r, searchHandler)
 		employees.RegisterRoutes(r, employeeHandler, tokenManager)

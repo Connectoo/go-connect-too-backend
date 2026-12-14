@@ -59,6 +59,27 @@ func (r *Repository) Update(ctx context.Context, id uuid.UUID, category *Categor
 	return updated, nil
 }
 
+// SetActive sets only the active flag on a category and returns the refreshed row.
+func (r *Repository) SetActive(ctx context.Context, id uuid.UUID, active bool, at time.Time) (*Category, error) {
+	query := `
+		UPDATE categories
+		SET is_active = $2,
+		    updated_at = $3
+		WHERE id = $1
+		RETURNING ` + categoryColumns
+
+	row := r.db.QueryRowContext(ctx, query, id, active, at)
+
+	updated, err := scanCategory(row)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+		return nil, fmt.Errorf("set category active: %w", err)
+	}
+	return updated, nil
+}
+
 // Delete soft-deactivates a category.
 func (r *Repository) Delete(ctx context.Context, id uuid.UUID, at time.Time) error {
 	query := `

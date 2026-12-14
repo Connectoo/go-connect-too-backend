@@ -1,0 +1,12 @@
+{{define "row"}}<tr id="cat-{{.ID}}">
+  <td>{{.Name}}</td>
+  <td>{{if .Description}}{{deref .Description}}{{else}}<em>—</em>{{end}}</td>
+  <td>{{if .IsActive}}<span style="color: green;">Active</span>{{else}}<span style="color: gray;">Inactive</span>{{end}}</td>
+  <td>
+    <div role="group">
+      <button class="outline" hx-get="/admin/ui/categories/{{.ID}}/edit" hx-target="#cat-{{.ID}}" hx-swap="outerHTML">Edit</button>
+      <button class="outline {{if .IsActive}}contrast{{else}}secondary{{end}}" hx-post="/admin/ui/categories/{{.ID}}/toggle" hx-target="#cat-{{.ID}}" hx-swap="outerHTML">{{if .IsActive}}Deactivate{{else}}Activate{{end}}</button>
+      {{if .IsActive}}<button class="outline" style="color: var(--pico-del-color);" hx-delete="/admin/ui/categories/{{.ID}}" hx-target="#cat-{{.ID}}" hx-swap="outerHTML" hx-confirm="Deactivate this category?">Delete</button>{{end}}
+    </div>
+  </td>
+</tr>{{end}}

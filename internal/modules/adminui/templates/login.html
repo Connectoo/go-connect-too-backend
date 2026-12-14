@@ -1,0 +1,26 @@
+{{define "login"}}<!DOCTYPE html>
+<html lang="en" data-theme="light">
+{{template "head" .}}
+<body>
+  <main class="container">
+    <article style="max-width: 28rem; margin: 4rem auto;">
+      <hgroup>
+        <h1>Admin sign in</h1>
+        <p>Service marketplace category admin</p>
+      </hgroup>
+      {{if .Error}}<p role="alert" style="color: var(--pico-del-color);">{{.Error}}</p>{{end}}
+      <form method="post" action="/admin/ui/login">
+        <label>
+          Email
+          <input type="email" name="email" value="{{.Email}}" autocomplete="username" required />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit">Sign in</button>
+      </form>
+    </article>
+  </main>
+</body>
+</html>{{end}}

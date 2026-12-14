@@ -1,0 +1,12 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "severity": "nit",
+      "confidence": "possible",
+      "label": "Session TTL hardcoded",
+      "detail": "sessionTTL is a hardcoded 15*time.Minute constant in handler.go, used for both the admin_session and admin_csrf cookie MaxAge, rather than cfg.JWTAccessTTL as the design specified (int(cfg.JWTAccessTTL.Seconds())). Non-blocking: the JWT exp remains authoritative for actual session validity and the default config TTL is also 15m, so this is cookie-lifetime cosmetic only. Consider threading the configured TTL through NewHandler so the cookie lifetime tracks config if it changes."
+    }
+  ],
+  "reviewDoc": "/Users/mustafa/Desktop/projects/go-connect-too-backend/.agents/tasks/adminui-categories/review.md"
+}

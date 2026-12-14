@@ -3,7 +3,6 @@ package main
 import "github.com/google/uuid"
 
 const (
-	demoPassword          = "Demo123!"
 	demoEmailDomain       = "yopmail.com"
 	legacyDemoEmailDomain = "demo.go-connect.local"
 )

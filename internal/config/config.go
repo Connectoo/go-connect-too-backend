@@ -39,6 +39,8 @@ type Config struct {
 	TwilioAuthToken           string
 	TwilioFromNumber          string
 	TwilioMessagingServiceSID string
+	TwilioWhatsAppFromNumber  string
+	OTPWhatsAppTemplate       string
 
 	RazorpayKeyID         string
 	RazorpayKeySecret     string
@@ -174,6 +176,8 @@ func Load() (*Config, error) {
 		TwilioAuthToken:           os.Getenv("TWILIO_AUTH_TOKEN"),
 		TwilioFromNumber:          os.Getenv("TWILIO_FROM_NUMBER"),
 		TwilioMessagingServiceSID: os.Getenv("TWILIO_MESSAGING_SERVICE_SID"),
+		TwilioWhatsAppFromNumber:  os.Getenv("TWILIO_WHATSAPP_FROM_NUMBER"),
+		OTPWhatsAppTemplate:       getEnv("OTP_WHATSAPP_TEMPLATE", "Your Go Connect verification code is {code}. It expires in a few minutes."),
 		RazorpayKeyID:             os.Getenv("RAZORPAY_KEY_ID"),
 		RazorpayKeySecret:         os.Getenv("RAZORPAY_KEY_SECRET"),
 		RazorpayWebhookSecret:     os.Getenv("RAZORPAY_WEBHOOK_SECRET"),
@@ -216,6 +220,13 @@ func (c *Config) StorageEnabled() bool {
 func (c *Config) TwilioEnabled() bool {
 	return c.TwilioAccountSID != "" && c.TwilioAuthToken != "" &&
 		(c.TwilioFromNumber != "" || c.TwilioMessagingServiceSID != "")
+}
+
+// WhatsAppEnabled reports whether Twilio WhatsApp delivery is configured: an
+// account SID + auth token, plus a WhatsApp from number. The messaging service
+// SID is not used for the WhatsApp sandbox/number flow.
+func (c *Config) WhatsAppEnabled() bool {
+	return c.TwilioAccountSID != "" && c.TwilioAuthToken != "" && c.TwilioWhatsAppFromNumber != ""
 }
 
 // EmailOTPEnabled reports whether the SMTP-based OTP email fallback can be used

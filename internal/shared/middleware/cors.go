@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"net/http"
+	"strings"
 )
 
 // CORS returns a middleware that sets permissive CORS headers for all origins.
@@ -29,4 +30,22 @@ func CORS(next http.Handler) http.Handler {
 
 		next.ServeHTTP(w, r)
 	})
+}
+
+// originAllowed reports whether origin matches any entry in allowed. Matching is
+// scheme- and host-sensitive; a single trailing slash on either side is ignored
+// so that "https://example.com" and "https://example.com/" are treated as equal.
+// An empty origin never matches.
+func originAllowed(allowed []string, origin string) bool {
+	if origin == "" {
+		return false
+	}
+
+	normalized := strings.TrimSuffix(origin, "/")
+	for _, a := range allowed {
+		if strings.TrimSuffix(a, "/") == normalized {
+			return true
+		}
+	}
+	return false
 }
